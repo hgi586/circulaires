@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Circulaires</title>
+<meta name="description" content="Les aubaines des circulaires de vos épiceries, par catégorie, avec l'historique des plus bas prix. — Grocery flyer deals by category, with the lowest prices ever seen.">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2f6b3a">
+<link rel="stylesheet" href="style.css">
+<script>
+  // langue choisie avant l'affichage, pour ne pas voir l'autre langue clignoter
+  try {
+    const l = localStorage.getItem("langue") || ((navigator.language || "fr").toLowerCase().startsWith("en") ? "en" : "fr");
+    document.documentElement.lang = l === "en" ? "en-CA" : "fr-CA";
+  } catch (e) { /* stockage refusé */ }
+</script>
+</head>
+<body>
+<header class="barre">
+  <h1><img src="icone.svg" alt="" width="28" height="28"> <span data-i18n="app.titre">Circulaires</span></h1>
+  <p id="etat" class="etat" aria-live="polite"></p>
+  <nav class="actions">
+    <button id="b-maj" class="principal" type="button" data-i18n="nav.maj">Mettre à jour</button>
+    <button id="b-rapport" type="button" data-vue="rapport" data-i18n="nav.rapport">Rapport</button>
+    <button id="b-reglages" type="button" data-vue="reglages" data-i18n="nav.reglages">Réglages</button>
+    <button id="b-aide" type="button" data-vue="aide" data-i18n="nav.aide">Aide</button>
+    <select id="langue" class="langue" data-i18n-aria="langue" aria-label="Langue">
+      <option value="fr">Français</option>
+      <option value="en">English</option>
+    </select>
+  </nav>
+</header>
+
+<main>
+  <!-- Premier lancement -->
+  <section id="vue-accueil" class="vue" hidden>
+    <div class="carte">
+      <div class="l-fr" lang="fr">
+        <h2>Bienvenue</h2>
+        <p>Cette page lit chaque semaine les circulaires des épiceries près de chez vous, garde les aubaines des
+          catégories qui vous intéressent (légumes, fruits…) et retient le plus bas prix jamais vu pour chaque produit.</p>
+        <p class="petit">Tout reste dans ce navigateur, sur votre appareil. Rien n'est envoyé à l'auteur de la page.</p>
+      </div>
+      <div class="l-en" lang="en">
+        <h2>Welcome</h2>
+        <p>Every week, this page reads the flyers of the grocery stores near you, keeps the deals in the categories you
+          care about (vegetables, fruit…) and remembers the lowest price ever seen for each product.</p>
+        <p class="petit">Everything stays in this browser, on your device. Nothing is sent to the author of the page.</p>
+      </div>
+      <form id="f-postal" class="ligne">
+        <label for="i-postal" data-i18n="accueil.postal">Votre code postal</label>
+        <input id="i-postal" autocomplete="postal-code" placeholder="ex. H2X 1Y4" maxlength="7" required>
+        <button class="principal" data-i18n="accueil.chercher">Chercher les épiceries</button>
+      </form>
+      <p id="accueil-msg" class="petit"></p>
+      <div id="accueil-epiceries" hidden>
+        <h3 data-i18n="accueil.vos">Vos épiceries</h3>
+        <p class="petit" data-i18n="accueil.cochez"></p>
+        <div id="liste-epiceries" class="grille-choix"></div>
+        <p><button id="b-commencer" class="principal" type="button" data-i18n="accueil.commencer">Commencer</button></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Rapport -->
+  <section id="vue-rapport" class="vue" hidden>
+    <div class="outils">
+      <div id="onglets" class="onglets" role="tablist"></div>
+      <div class="outils-droite">
+        <input id="filtre" type="search" data-i18n-ph="rapport.filtre" data-i18n-aria="rapport.filtre">
+        <button id="b-excel" type="button" data-i18n="rapport.excel">Télécharger en Excel</button>
+        <button id="b-imprimer" type="button" data-i18n="rapport.imprimer">Imprimer</button>
+      </div>
+    </div>
+    <div id="feuille" class="feuille"></div>
+  </section>
+
+  <!-- Réglages -->
+  <section id="vue-reglages" class="vue" hidden>
+    <div class="outils">
+      <div id="onglets-reglages" class="onglets" role="tablist"></div>
+      <div class="outils-droite">
+        <span id="reglages-msg" class="petit"></span>
+        <button id="b-enregistrer" class="principal" type="button" data-i18n="reg.enregistrer">Enregistrer</button>
+      </div>
+    </div>
+    <div id="page-reglages" class="reglages"></div>
+  </section>
+
+  <!-- Aide -->
+  <section id="vue-aide" class="vue" hidden>
+    <div class="carte texte">
+      <div class="l-fr" lang="fr">
+        <h2>Comment ça marche</h2>
+        <p>À chaque ouverture (une fois par jour), la page lit les circulaires de vos épiceries pour votre code postal,
+          garde les articles des catégories choisies et produit le rapport. Le bouton <b>Mettre à jour</b> le refait
+          sur demande. La première mise à jour prend quelques minutes; les suivantes sont beaucoup plus rapides.</p>
+        <h3>Le rapport</h3>
+        <ul>
+          <li><b>Résumé</b> : nombre d'aubaines par épicerie et par catégorie, distances, plus bas prix, meilleurs rabais.</li>
+          <li><b>Une feuille par catégorie</b>, regroupée par type de produit (toutes les tomates ensemble…), du moins
+            cher au kg au plus cher. <span class="c-vert">Vert</span> : plus bas prix jamais observé;
+            <span class="c-jaune">jaune ★</span> : correspond aux mots préférés de la catégorie.</li>
+          <li><b>Comparaison Costco</b> : vos prix Costco notés à la main comparés aux circulaires.</li>
+          <li><b>Historique</b> : le plus bas prix observé pour chaque produit, avec la date et l'épicerie.</li>
+        </ul>
+        <p>Cliquez sur un titre de colonne pour trier; le champ « Filtrer » garde les lignes qui contiennent le texte.
+          <b>Télécharger en Excel</b> donne un fichier .xlsx (Excel, Numbers, Google Sheets, LibreOffice).</p>
+        <h3>Réglages</h3>
+        <ul>
+          <li><b>Épiceries</b> : décochez « Actif » pour retirer une épicerie (ne l'effacez pas : avec l'ajout automatique,
+            elle reviendrait). <i>Adresse de la succursale</i> : donne une distance plus juste.
+            <i>Nom sur la carte</i> : nom de la chaîne sur OpenStreetMap s'il diffère.</li>
+          <li><b>Catégories</b> : mots-clés (au moins un doit apparaître), « doit aussi contenir », « exclure »,
+            « mots préférés ★ ». Pluriel, féminin et accents sont gérés. <i>@Nom</i> renvoie à une liste.</li>
+          <li><b>Exclusions</b> : mots rejetés partout (viande, produits ultratransformés…).</li>
+          <li><b>Types de produits</b> : regroupent les lignes du rapport. Le mot qui apparaît le plus tôt dans le nom gagne.</li>
+          <li><b>Costco</b> : vos prix en entrepôt. Changez le prix et la date quand vous en notez un nouveau.</li>
+        </ul>
+        <h3>Langue</h3>
+        <p>Le menu en haut à droite change la langue de la page, du rapport et du fichier Excel. Le nom de vos catégories
+          ne change pas (c'est vous qui les nommez). La langue des circulaires elle-même se règle dans Réglages → Général.</p>
+        <h3>Vos données</h3>
+        <p>Réglages et historique sont gardés <b>dans ce navigateur seulement</b>. Si vous effacez les données du
+          navigateur, ils disparaissent : faites une sauvegarde de temps en temps.</p>
+      </div>
+      <div class="l-en" lang="en">
+        <h2>How it works</h2>
+        <p>Each time you open it (once a day), the page reads your stores' flyers for your postal code, keeps the items
+          in the categories you chose and builds the report. The <b>Update</b> button does it again on demand. The
+          first update takes a few minutes; the following ones are much faster.</p>
+        <h3>The report</h3>
+        <ul>
+          <li><b>Summary</b>: number of deals per store and per category, distances, lowest prices, best discounts.</li>
+          <li><b>One sheet per category</b>, grouped by product type (all the tomatoes together…), from the cheapest per
+            kg to the most expensive. <span class="c-vert">Green</span>: lowest price ever seen;
+            <span class="c-jaune">yellow ★</span>: matches the category's preferred words.</li>
+          <li><b>Costco comparison</b>: the Costco prices you noted compared with the flyers.</li>
+          <li><b>History</b>: the lowest price seen for each product, with the date and the store.</li>
+        </ul>
+        <p>Click a column title to sort; the “Filter” box keeps the rows that contain the text.
+          <b>Download as Excel</b> gives an .xlsx file (Excel, Numbers, Google Sheets, LibreOffice).</p>
+        <h3>Settings</h3>
+        <ul>
+          <li><b>Stores</b>: uncheck “Active” to remove a store (don't delete it: with automatic adding, it would come
+            back). <i>Branch address</i>: gives a more accurate distance.
+            <i>Name on the map</i>: the chain's name on OpenStreetMap if it differs.</li>
+          <li><b>Categories</b>: keywords (at least one must appear), “must also contain”, “exclude”,
+            “preferred words ★”. Plurals and accents are handled; write English plurals in -ies too (cherry, cherries).
+            <i>@Name</i> refers to a list.</li>
+          <li><b>Exclusions</b>: words rejected everywhere (meat, ultra-processed foods…).</li>
+          <li><b>Product types</b>: group the report rows. The word that appears first in the name wins.</li>
+          <li><b>Costco</b>: your warehouse prices. Change the price and date when you note a new one.</li>
+        </ul>
+        <h3>Language</h3>
+        <p>The menu at the top right changes the language of the page, the report and the Excel file. Your category
+          names don't change (you name them). The language of the flyers themselves is set in Settings → General.</p>
+        <h3>Your data</h3>
+        <p>Settings and history are kept <b>in this browser only</b>. If you clear the browser's data, they are gone:
+          make a backup now and then.</p>
+      </div>
+      <p>
+        <button id="b-sauver" type="button" data-i18n="aide.sauver">Sauvegarder dans un fichier</button>
+        <label class="bouton"><span data-i18n="aide.restaurer">Restaurer une sauvegarde</span><input id="i-restaurer" type="file" accept=".json,application/json" hidden></label>
+        <button id="b-effacer" type="button" class="danger" data-i18n="aide.effacer">Tout effacer</button>
+      </p>
+      <div class="l-fr" lang="fr">
+        <h3>Vie privée</h3>
+        <p class="petit">Votre code postal est envoyé seulement au service des circulaires (Flipp) pour obtenir les
+          circulaires de votre secteur. Pour les distances, le centre de votre secteur postal (3 premiers caractères) est
+          trouvé dans une table livrée avec la page; seules ces coordonnées approximatives, et les adresses de succursales
+          que vous inscrivez, sont envoyées à OpenStreetMap. Aucune donnée n'est envoyée à l'auteur de la page.</p>
+        <h3>Sources</h3>
+        <p class="petit">Circulaires : données publiques de Flipp (cette page n'est pas affiliée à Flipp ni aux épiceries;
+          les prix font foi en magasin). Carte : © contributeurs OpenStreetMap (ODbL). Secteurs postaux : GeoNames (CC BY 4.0).</p>
+      </div>
+      <div class="l-en" lang="en">
+        <h3>Privacy</h3>
+        <p class="petit">Your postal code is sent only to the flyer service (Flipp) to get the flyers for your area.
+          For distances, the centre of your postal area (first 3 characters) is looked up in a table shipped with the
+          page; only those approximate coordinates, and the branch addresses you enter, are sent to OpenStreetMap.
+          No data is sent to the author of the page.</p>
+        <h3>Sources</h3>
+        <p class="petit">Flyers: public data from Flipp (this page is not affiliated with Flipp or the stores; in-store
+          prices prevail). Map: © OpenStreetMap contributors (ODbL). Postal areas: GeoNames (CC BY 4.0).</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog id="progression">
+  <h2 data-i18n="maj.titre">Mise à jour</h2>
+  <p id="prog-texte">…</p>
+  <progress id="prog-barre" max="1" value="0"></progress>
+  <p class="petit" data-i18n="maj.arrierePlan">Vous pouvez laisser la page ouverte en arrière-plan.</p>
+  <button id="b-annuler" type="button" data-i18n="annuler">Annuler</button>
+</dialog>
+
+<dialog id="question">
+  <p id="q-texte"></p>
+  <p class="ligne"><button id="q-oui" class="principal" type="button">OK</button>
+    <button id="q-non" type="button">Annuler</button></p>
+</dialog>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
