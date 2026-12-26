@@ -1,5 +1,7 @@
 # Circulaires — application web
 
+**Ouvrir la page / Open the page : https://hgi586.github.io/circulaires/**
+
 Les aubaines des circulaires de vos épiceries, par catégorie d'aliments, avec l'historique des plus bas prix.
 Fonctionne entièrement dans le navigateur (Windows, Mac, Linux, téléphone) : rien à installer, aucun serveur,
 aucun avertissement de sécurité, aucuns frais.

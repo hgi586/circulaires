@@ -484,4 +484,4 @@ async function demarrer() {
   if (conf.autoUpdate !== false && (!d || d.date !== aujourdhui())) mettreAJour();
 }
 demarrer();
-if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js");
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => { /* hors ligne indisponible : la page marche quand même */ });
